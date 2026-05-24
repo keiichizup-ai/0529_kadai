@@ -9,7 +9,7 @@
   - LLMのAPIシークレット
 
 ## ③アプリのデプロイURL
-デプロイしている場合はURLを記入（任意）
+https://keiichizup-ai.github.io/0529_kadai/
 
 ## ④アプリのログイン用IDまたはPassword（ある場合）
 (なし)
