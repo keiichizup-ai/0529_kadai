@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACTION MAP 90</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-title">
+        <p class="brand-copy">
+          <strong>ACTION MAP 90</strong>
+          <span>〜目標を、90日で動く戦略に変えるAIマンダラチャート</span>
+        </p>
+      </div>
+
+      <div class="header-actions">
+        <button id="expandActionsBtn" class="btn btn-accent">
+          <span class="btn-icon">🚀</span>
+          アクション展開
+        </button>
+
+        <button id="generatePlanBtn" class="btn btn-primary">
+          <span class="btn-icon">✨</span>
+          30/60/90 days アクションプランを生成
+        </button>
+
+        <button id="openSettingsBtn" class="btn btn-secondary">
+          <span class="btn-icon">🔑</span>
+          APIキー設定
+        </button>
+
+        <button id="clearDataBtn" class="btn btn-danger">
+          <span class="btn-icon">🗑</span>
+          データクリア
+        </button>
+      </div>
+    </header>
+
+    <section class="security-banner">
+      <div>
+        <strong>GitHub Pages公開版のセキュリティ方針</strong>
+        <p>
+          このアプリに開発者のAPIキーは含まれていません。AI機能を使う場合は、ユーザー自身のOpenAI APIキーまたはGemini APIキーを入力してください。
+          APIキーは選択に応じて、このブラウザのlocalStorage、または今回のタブのみ有効なsessionStorageに保存されます。
+        </p>
+      </div>
+      <button id="quickDeleteApiKeyBtn" class="mini-danger-btn">APIキー削除</button>
+    </section>
+
+    <section class="info-panel">
+      <div>
+        <strong>使い方</strong>
+        <p>
+          中央ブロックの中心に「大目標」、周囲8マスに「中目標」を入力してください。
+          「アクション展開」を押すと、AIが各中目標に対応する具体アクション案を自動入力します。
+        </p>
+      </div>
+      <div class="save-status" id="saveStatus">保存済み</div>
+    </section>
+
+    <main class="main-content">
+      <section class="mandala-wrapper" aria-label="マンダラチャート">
+        <div id="mandalaChart" class="mandala-chart"></div>
+      </section>
+
+      <section class="ai-panel" id="aiPanel">
+        <div class="ai-panel-header">
+          <div>
+            <p class="eyebrow">AI Consulting Report</p>
+            <h2>30/60/90日アクションプラン</h2>
+          </div>
+          <button id="closeAiPanelBtn" class="icon-btn" aria-label="AI分析結果を閉じる">×</button>
+        </div>
+
+        <div id="loadingArea" class="loading-area hidden">
+          <div class="spinner"></div>
+          <p id="loadingText">AI分析中です...</p>
+        </div>
+
+        <div id="aiResult" class="ai-result">
+          <p class="empty-message">
+            まだAI分析結果はありません。中央ブロックを入力し、アクション展開後に
+            「30/60/90 days アクションプランを生成」を押してください。
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- APIキー設定モーダル -->
+  <div id="settingsModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Settings</p>
+          <h2 id="settingsTitle">APIキー設定</h2>
+        </div>
+        <button id="closeSettingsBtn" class="icon-btn" aria-label="設定を閉じる">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="notice strong-notice">
+          <strong>重要:</strong>
+          このGitHub Pages版には、開発者のAPIキーは一切含まれていません。
+          AI機能を使う場合は、ユーザー自身のAPIキーを入力してください。
+        </div>
+
+        <label class="form-label" for="providerSelect">利用するAI</label>
+        <select id="providerSelect" class="form-control">
+          <option value="openai">OpenAI</option>
+          <option value="gemini">Gemini</option>
+        </select>
+
+        <label class="form-label" for="apiKeyInput">APIキー</label>
+        <input
+          id="apiKeyInput"
+          class="form-control"
+          type="password"
+          placeholder="ユーザー自身のAPIキーを入力してください"
+          autocomplete="off"
+        />
+
+        <label class="form-label" for="modelInput">モデル名</label>
+        <input
+          id="modelInput"
+          class="form-control"
+          type="text"
+          placeholder="例: gpt-5.5 / gemini-3.5-flash"
+        />
+
+        <div class="storage-options">
+          <p class="form-label">APIキーの保存方法</p>
+
+          <label class="radio-card">
+            <input type="radio" name="apiKeyStorage" value="session" checked />
+            <span>
+              <strong>今回だけ使用</strong>
+              <small>sessionStorageに保存。タブを閉じると消えます。推奨。</small>
+            </span>
+          </label>
+
+          <label class="radio-card">
+            <input type="radio" name="apiKeyStorage" value="local" />
+            <span>
+              <strong>このブラウザに保存</strong>
+              <small>localStorageに保存。次回以降も残ります。共有PCでは非推奨。</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="notice">
+          <strong>セキュリティ注意:</strong>
+          このアプリはサーバーを使わず、ブラウザから直接AI APIを呼び出します。
+          共有PC、会社PC、信頼できないブラウザ拡張機能が入った環境ではAPIキーを保存しないでください。
+          本格公開・販売する場合は、Cloudflare Workers、Vercel Functions、Netlify Functionsなどのバックエンド経由に移行してください。
+        </div>
+      </div>
+
+      <div class="modal-footer split-footer">
+        <button id="deleteApiKeyBtn" class="btn btn-danger">APIキーを削除</button>
+        <button id="saveSettingsBtn" class="btn btn-primary">設定を保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
